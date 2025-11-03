@@ -1,0 +1,531 @@
+import React, { useMemo, useState } from "react";
+
+// Single‑file React site. Uses TailwindCSS utility classes.
+// Drop this into a Vite/Next/CRA app, or preview right here.
+// Brand: tweak below
+const BRAND = {
+  name: "Himalayan Diner",
+  tagline: "Local soul. Any dish, on demand.",
+  phone: "+91 89720 80697",
+  email: "sanjaybiswa9@gmail.com",
+  address: "Darjeeling, India",
+  hours: [
+    { d: "Mon–Thu", h: "12:00 – 22:00" },
+    { d: "Fri–Sat", h: "12:00 – 23:30" },
+    { d: "Sun", h: "12:00 – 21:00" },
+  ],
+  mapUrl:
+    "https://www.google.com/maps/place/Diner/@27.0537381,88.337171,480m/data=!3m1!1e3!4m6!3m5!1s0x39e425004d55e3c7:0x90dbf2bdc49f697a!8m2!3d27.0537032!4d88.3355029!16s%2Fg%2F11x_nh9ry9?entry=ttu&g_ep=EgoyMDI1MTAyOS4yIKXMDSoASAFQAw%3D%3D",
+  instagram: "https://instagram.com/himalayandiner",
+  x: "https://x.com/himalayandiner",
+  chefUrl: "https://ripplewave2025.github.io/Sanjaydawebsite/",
+  whatsapp: "https://wa.me/918972080697",
+};
+
+// Demo data — swap with your actual dishes/photos
+const MENU = {
+  specials: [
+    {
+      name: "Darjeeling Thali Supreme",
+      price: 349,
+      desc: "Local rice, gundruk, saag, egg curry, seasonal veg, spicy tomato achar.",
+      badge: "Local Classic",
+    },
+    {
+      name: "Smoked Chicken Momo",
+      price: 199,
+      desc: "Char‑kissed momo with timbur chilli oil and spring onion.",
+      badge: "Chef's Pick",
+    },
+    {
+      name: "Cardamom Chai Crème Brûlée",
+      price: 189,
+      desc: "Silky custard, tea garden aroma, crackly sugar top.",
+      badge: "Sweet",
+    },
+  ],
+  categories: [
+    {
+      id: "local",
+      title: "Local Classics",
+      items: [
+        { name: "Aloo Tama with Bhat", price: 189, desc: "Bamboo shoot curry, potatoes, fluffy rice." },
+        { name: "Pahadi Chicken Curry", price: 259, desc: "Bone‑in, slow cooked, coriander‑forward." },
+        { name: "Thukpa (Veg/Chicken)", price: 179, desc: "Hearty noodle soup, mountain broth." },
+        { name: "Sel Roti & Achar", price: 129, desc: "Crisp, sweet ring bread with house pickle." },
+      ],
+    },
+    {
+      id: "global",
+      title: "Global Favourites",
+      items: [
+        { name: "Smash Burger", price: 249, desc: "Double smash, onions, house sauce." },
+        { name: "Penne Arrabbiata", price: 229, desc: "Garlic‑chilli tomato, al dente bite." },
+        { name: "Kung Pao Paneer", price: 239, desc: "Sweet‑spicy, roasted peanuts, peppers." },
+        { name: "Fish & Chips", price: 289, desc: "Crispy batter, tartar, lemon wedge." },
+      ],
+    },
+    {
+      id: "drinks",
+      title: "Tea • Coffee • Sips",
+      items: [
+        { name: "First‑Flush Darjeeling (Pot)", price: 149, desc: "Garden‑fresh aroma, light gold." },
+        { name: "Himalayan Cold Brew", price: 169, desc: "12‑hour extraction, chocolatey finish." },
+        { name: "Lemon Ginger Honey", price: 119, desc: "Warm fix, zesty kick." },
+        { name: "Seasonal Mocktail", price: 179, desc: "Ask for the week’s flavour." },
+      ],
+    },
+  ],
+};
+
+const GALLERY = [
+  "https://images.unsplash.com/photo-1541099649105-f69ad21f3246",
+  "https://images.unsplash.com/photo-1604909052743-89e50f5171da",
+  "https://images.unsplash.com/photo-1546549039-49ccb41f5960",
+  "https://images.unsplash.com/photo-1526312426976-593c2e615581",
+  "https://images.unsplash.com/photo-1504674900247-0877df9cc836",
+  "https://images.unsplash.com/photo-1526318472351-c75fcf070305",
+];
+
+function Currency({ amount }) {
+  return <span>₹{amount.toLocaleString("en-IN")}</span>;
+}
+
+function SectionHeading({ eyebrow, title, subtitle }) {
+  return (
+    <header className="max-w-3xl mx-auto text-center mb-12">
+      {eyebrow && (
+        <p className="uppercase tracking-widest text-xs text-emerald-600 font-semibold">
+          {eyebrow}
+        </p>
+      )}
+      <h2 className="text-3xl md:text-5xl font-extrabold text-gray-900 mt-2">
+        {title}
+      </h2>
+      {subtitle && (
+        <p className="text-gray-600 mt-4 leading-relaxed">{subtitle}</p>
+      )}
+    </header>
+  );
+}
+
+function Nav() {
+  const [open, setOpen] = useState(false);
+  const links = [
+    { href: "#home", label: "Home" },
+    { href: "#menu", label: "Menu" },
+    { href: "#chefschoice", label: "Chef's Choice" },
+    { href: "#reserve", label: "Reserve" },
+    { href: "#findus", label: "Find us" },
+  ];
+  return (
+    <nav className="fixed top-0 inset-x-0 z-50 bg-white/80 backdrop-blur supports-[backdrop-filter]:bg-white/60 border-b">
+      <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+        <a href="#home" className="font-black text-xl tracking-tight">
+          {BRAND.name}
+        </a>
+        <button
+          className="md:hidden inline-flex items-center gap-2 px-3 py-2 rounded-lg border"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          aria-controls="navlinks"
+        >
+          <span className="sr-only">Toggle menu</span>☰
+        </button>
+        <ul
+          id="navlinks"
+          className={`${
+            open ? "block" : "hidden"
+          } md:flex md:items-center md:gap-6 text-sm font-medium`}
+        >
+          {links.map((l) => (
+            <li key={l.href} className="py-2 md:py-0">
+              <a
+                className="hover:text-emerald-700 transition"
+                href={l.href}
+                onClick={() => setOpen(false)}
+              >
+                {l.label}
+              </a>
+            </li>
+          ))}
+          <li className="hidden md:block">
+            <a
+              href="#reserve"
+              className="inline-flex items-center gap-2 rounded-full bg-emerald-600 text-white px-4 py-2 shadow hover:bg-emerald-700"
+            >
+              Reserve
+            </a>
+          </li>
+        </ul>
+      </div>
+    </nav>
+  );
+}
+
+function Hero() {
+  return (
+    <section
+      id="home"
+      className="relative min-h-[92vh] flex items-center justify-center overflow-hidden"
+    >
+      <div
+        className="absolute inset-0 -z-10 bg-[url('https://images.unsplash.com/photo-1467003909585-2f8a72700288')] bg-cover bg-center"
+        role="img"
+        aria-label="Himalayan landscape backdrop"
+      />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/60 via-black/40 to-white" />
+      <div className="max-w-5xl mx-auto px-4 py-28 text-center">
+        <span className="inline-block px-3 py-1 rounded-full bg-white/80 text-gray-800 text-xs uppercase tracking-widest">
+          {BRAND.tagline}
+        </span>
+        <h1 className="text-white text-4xl md:text-7xl font-extrabold mt-6 leading-tight">
+          Cooked local. <span className="text-emerald-300">Or cooked your way.</span>
+        </h1>
+        <p className="text-white/90 max-w-2xl mx-auto mt-4">
+          We champion local ingredients and heritage recipes. Want something else?
+          Ask the chef. If it’s cookable, we’ll craft it.
+        </p>
+        <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
+          <a href={`tel:${BRAND.phone}`} className="rounded-full bg-emerald-600 text-white px-6 py-3 font-semibold shadow hover:bg-emerald-700">Call</a>
+          <a href={BRAND.whatsapp} className="rounded-full bg-white text-gray-900 px-6 py-3 font-semibold shadow hover:shadow-lg">WhatsApp</a>
+          <a href={`mailto:${BRAND.email}`} className="rounded-full bg-white text-gray-900 px-6 py-3 font-semibold shadow hover:shadow-lg">Email</a>
+          <a href={BRAND.mapUrl} className="rounded-full bg-white text-gray-900 px-6 py-3 font-semibold shadow hover:shadow-lg">Directions</a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Specials() {
+  return (
+    <section className="py-20 bg-emerald-50">
+      <SectionHeading
+        eyebrow="This Week"
+        title="Chef’s Specials"
+        subtitle="Seasonal produce, classic techniques, playful twists."
+      />
+      <div className="max-w-6xl mx-auto px-4 grid md:grid-cols-3 gap-6">
+        {MENU.specials.map((s) => (
+          <article
+            key={s.name}
+            className="bg-white rounded-2xl p-6 shadow-sm border hover:shadow-md transition"
+          >
+            <div className="text-xs uppercase tracking-widest text-emerald-700 font-semibold mb-2">
+              {s.badge}
+            </div>
+            <h3 className="font-bold text-xl">{s.name}</h3>
+            <p className="text-gray-600 mt-2">{s.desc}</p>
+            <div className="mt-4 font-extrabold text-emerald-700">
+              <Currency amount={s.price} />
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function Menu() {
+  const [tab, setTab] = useState(MENU.categories[0].id);
+  const active = useMemo(
+    () => MENU.categories.find((c) => c.id === tab)!,
+    [tab]
+  );
+  return (
+    <section id="menu" className="py-24">
+      <SectionHeading
+        eyebrow="Our Food"
+        title="Menu"
+        subtitle="Two paths: celebrate the hills with Local Classics, or roam the world with Global Favourites. Either way, the kitchen’s yours."
+      />
+      <div className="max-w-6xl mx-auto px-4">
+        <div className="flex flex-wrap gap-3 justify-center mb-10">
+          {MENU.categories.map((c) => (
+            <button
+              key={c.id}
+              onClick={() => setTab(c.id)}
+              className={`px-4 py-2 rounded-full border font-semibold ${
+                tab === c.id
+                  ? "bg-emerald-600 text-white border-emerald-600"
+                  : "bg-white hover:bg-emerald-50"
+              }`}
+            >
+              {c.title}
+            </button>
+          ))}
+        </div>
+
+        <div className="grid md:grid-cols-2 gap-6">
+          {active.items.map((i) => (
+            <div
+              key={i.name}
+              className="p-5 rounded-2xl border bg-white hover:shadow-md transition"
+            >
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <h4 className="font-bold text-lg">{i.name}</h4>
+                  <p className="text-gray-600 mt-1">{i.desc}</p>
+                </div>
+                <div className="font-extrabold text-emerald-700 whitespace-nowrap">
+                  <Currency amount={i.price} />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ChefsChoice() {
+  const [people, setPeople] = useState(2);
+  const [diet, setDiet] = useState("Anything");
+  const [idea, setIdea] = useState("");
+  const [budget, setBudget] = useState(600);
+  const mailto = useMemo(() => {
+    const subject = encodeURIComponent("Chef's Choice Request");
+    const body = encodeURIComponent(
+      `Party size: ${people}\nDiet: ${diet}\nBudget: ₹${budget} total\nIdea/Craving: ${idea}\nPlease confirm availability.\n`);
+    return `mailto:${BRAND.email}?subject=${subject}&body=${body}`;
+  }, [people, diet, budget, idea]);
+
+  return (
+    <section id="chefschoice" className="py-24 bg-gradient-to-b from-white to-emerald-50">
+      <SectionHeading
+        eyebrow="Off‑Menu? No problem"
+        title="Chef’s Choice: You imagine it, we cook it"
+        subtitle="Tell us your craving, budget, and any dietary notes. If a dish exists in the universe (and in our pantry), Chef Sanjay will build it fresh."
+      />
+      <div className="max-w-3xl mx-auto px-4">
+        <form className="bg-white border rounded-2xl p-6 shadow-sm grid gap-4">
+          <label className="grid gap-2">
+            <span className="text-sm font-semibold">Party size</span>
+            <input
+              type="number"
+              min={1}
+              value={people}
+              onChange={(e) => setPeople(parseInt(e.target.value || "1"))}
+              className="px-3 py-2 rounded-lg border"
+            />
+          </label>
+          <label className="grid gap-2">
+            <span className="text-sm font-semibold">Dietary preference</span>
+            <select
+              value={diet}
+              onChange={(e) => setDiet(e.target.value)}
+              className="px-3 py-2 rounded-lg border"
+            >
+              <option>Anything</option>
+              <option>Vegetarian</option>
+              <option>Vegan</option>
+              <option>Jain‑friendly</option>
+              <option>Gluten‑free</option>
+            </select>
+          </label>
+          <label className="grid gap-2">
+            <span className="text-sm font-semibold">Idea or craving</span>
+            <textarea
+              rows={4}
+              value={idea}
+              onChange={(e) => setIdea(e.target.value)}
+              placeholder="e.g., ‘Garlic‑butter trout with herbed rice’, ‘Korean‑style spicy tofu’, ‘Grandma’s aloo tama but smokier’"
+              className="px-3 py-2 rounded-lg border"
+            />
+          </label>
+          <label className="grid gap-2">
+            <span className="text-sm font-semibold">Budget (₹ total)</span>
+            <input
+              type="number"
+              min={200}
+              step={50}
+              value={budget}
+              onChange={(e) => setBudget(parseInt(e.target.value || "200"))}
+              className="px-3 py-2 rounded-lg border"
+            />
+          </label>
+          <div className="flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between mt-2">
+            <a
+              href={mailto}
+              className="inline-flex justify-center rounded-full bg-emerald-600 text-white px-6 py-3 font-semibold hover:bg-emerald-700"
+            >
+              Send Request via Email
+            </a>
+            <a href={`tel:${BRAND.phone}`} className="text-emerald-700 font-semibold">
+              Or call Chef Sanjay at {BRAND.phone}
+            </a>
+          </div>
+          <p className="text-xs text-gray-500">
+            We’ll confirm ingredients and timing. Custom dishes may require a short lead time.
+          </p>
+        </form>
+      </div>
+    </section>
+  );
+}
+
+function Gallery() {
+  return (
+    <section className="py-24">
+      <SectionHeading
+        eyebrow="Peek"
+        title="Inside the Diner"
+        subtitle="Warm wood, mountain air, open kitchen energy."
+      />
+      <div className="max-w-6xl mx-auto px-4 grid sm:grid-cols-2 md:grid-cols-3 gap-4">
+        {GALLERY.map((src, i) => (
+          <img
+            key={i}
+            src={`${src}?auto=format&fit=crop&w=800&q=60`}
+            alt="Dish or ambience"
+            className="w-full h-64 object-cover rounded-2xl border"
+            loading="lazy"
+          />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function Reserve() {
+  return (
+    <section id="reserve" className="py-24 bg-emerald-950 text-white">
+      <SectionHeading
+        eyebrow="Book a table"
+        title="Reservations"
+        subtitle="Walk‑ins welcome. For busy evenings or custom menus, reserve ahead."
+      />
+      <div className="max-w-4xl mx-auto px-4 grid md:grid-cols-2 gap-6">
+        <div className="bg-white/10 rounded-2xl p-6 border border-white/10">
+          <h4 className="text-xl font-bold">Contact</h4>
+          <ul className="mt-3 space-y-2 text-sm">
+            <li>
+              <strong>Phone:</strong> <a className="underline" href={`tel:${BRAND.phone}`}>{BRAND.phone}</a>
+            </li>
+            <li>
+              <strong>Email:</strong> <a className="underline" href={`mailto:${BRAND.email}`}>{BRAND.email}</a>
+            </li>
+            <li>
+              <strong>Address:</strong> {BRAND.address}
+            </li>
+          </ul>
+          <h5 className="mt-6 font-bold">Hours</h5>
+          <ul className="mt-2 text-sm">
+            {BRAND.hours.map((h) => (
+              <li key={h.d} className="flex justify-between">
+                <span>{h.d}</span>
+                <span>{h.h}</span>
+              </li>
+            ))}
+          </ul>
+          <a
+            href="#chefschoice"
+            className="inline-flex mt-6 rounded-full bg-emerald-600 text-white px-5 py-2 font-semibold hover:bg-emerald-500"
+          >
+            Plan a custom menu
+          </a>
+        </div>
+        <div>
+          <iframe
+            title="Map"
+            className="w-full h-80 rounded-2xl border"
+            src={BRAND.mapUrl}
+          />
+          <div className="flex flex-wrap gap-3 mt-4">
+            <a href={BRAND.instagram} className="underline">Instagram</a>
+            <a href={BRAND.x} className="underline">X / Twitter</a>
+            <a href={BRAND.chefUrl} className="underline">Chef Sanjay — Portfolio</a>
+          </div>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <a href={`tel:${BRAND.phone}`} className="rounded-full bg-white text-emerald-700 px-5 py-2 font-semibold border border-white/40">Call</a>
+            <a href={BRAND.whatsapp} className="rounded-full bg-white text-emerald-700 px-5 py-2 font-semibold border border-white/40">WhatsApp</a>
+            <a href={`mailto:${BRAND.email}`} className="rounded-full bg-white text-emerald-700 px-5 py-2 font-semibold border border-white/40">Email</a>
+            <a href={BRAND.mapUrl} className="rounded-full bg-white text-emerald-700 px-5 py-2 font-semibold border border-white/40">Directions</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function StickyBar() {
+  return (
+    <div className="fixed bottom-3 inset-x-0 z-50 px-4">
+      <div className="max-w-md mx-auto bg-white shadow-lg border rounded-full flex items-center justify-center gap-3 p-2">
+        <a href={`tel:${BRAND.phone}`} className="px-4 py-2 rounded-full bg-emerald-600 text-white font-semibold">Call</a>
+        <a href={BRAND.whatsapp} className="px-4 py-2 rounded-full bg-gray-100 font-semibold">WhatsApp</a>
+        <a href={`mailto:${BRAND.email}`} className="px-4 py-2 rounded-full bg-gray-100 font-semibold">Email</a>
+        <a href={BRAND.mapUrl} className="px-4 py-2 rounded-full bg-gray-100 font-semibold">Directions</a>
+      </div>
+    </div>
+  );
+}
+
+function Footer() {
+  return (
+    <footer className="bg-white border-t">
+      <div className="max-w-7xl mx-auto px-4 py-10 grid md:grid-cols-3 gap-6">
+        <div>
+          <div className="font-black text-lg">{BRAND.name}</div>
+          <p className="text-gray-600 mt-2 max-w-sm">
+            Local ingredients first. Infinite menu second. Come hungry; leave storytelling.
+          </p>
+        </div>
+        <div>
+          <div className="font-bold mb-2">Visit</div>
+          <p className="text-gray-700">{BRAND.address}</p>
+          <a href={BRAND.mapUrl} className="underline text-emerald-700">
+            Open in Maps
+          </a>
+        </div>
+        <div>
+          <div className="font-bold mb-2">Book</div>
+          <p>
+            <a href={`tel:${BRAND.phone}`} className="underline">{BRAND.phone}</a>
+          </p>
+          <p>
+            <a href={`mailto:${BRAND.email}`} className="underline">{BRAND.email}</a>
+          </p>
+        </div>
+      </div>
+      <div className="text-center text-xs text-gray-500 py-6 border-t">
+        © {new Date().getFullYear()} {BRAND.name}. All rights reserved.
+      </div>
+    </footer>
+  );
+}
+
+// Structured data (SEO) — kept as a string so it works in single‑file preview too
+function JsonLd() {
+  const data = {
+    '@context': 'https://schema.org',
+    '@type': 'Restaurant',
+    name: BRAND.name,
+    address: BRAND.address,
+    telephone: BRAND.phone,
+    servesCuisine: ['Nepali', 'Indian', 'Global'],
+    acceptsReservations: 'True',
+    priceRange: '₹₹',
+  };
+  return (
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />
+  );
+}
+
+export default function Site() {
+  return (
+    <main className="font-sans text-gray-900 scroll-smooth">
+      <JsonLd />
+      <Nav />
+      <Hero />
+      <Specials />
+      <Menu />
+      <ChefsChoice />
+      <Gallery />
+      <Reserve />
+      <StickyBar />
+      <Footer />
+    </main>
+  );
+}
